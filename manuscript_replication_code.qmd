@@ -13,6 +13,10 @@ params:
   year: 2023
 ---
 
+<style>
+body, table, th, td, .dataTables_wrapper, .pagedtable, .quarto-title, .figure-caption, .table-caption { font-family: Arial, sans-serif !important; }
+</style>
+
 ```{r setup}
 #| output: false
 
@@ -48,6 +52,19 @@ muni_cl_sums <- read_csv(paste0(filepath, "Output/ptaxsim_muni_class_summaries_2
 
 muni_shp <- read_sf(paste0(filepath, "Necessary_Files/muni_shp.gpkg"))
 
+# Standardize municipality labels anywhere they enter displayed tables or figures.
+fix_muni_names <- function(x) {
+  x <- gsub("Mc Cook", "McCook", x, fixed = TRUE)
+  gsub("North Lake", "Northlake", x, fixed = TRUE)
+}
+for (nm in c("nicknames", "muni_sums", "mc_burden", "muni_mc_sums", "muni_cl_sums", "muni_shp")) {
+  if (exists(nm, inherits = FALSE)) {
+    obj <- get(nm, inherits = FALSE)
+    obj[] <- lapply(obj, function(col) if (is.character(col)) fix_muni_names(col) else col)
+    assign(nm, obj)
+  }
+}
+
 
 
 knitr::opts_chunk$set(warning = FALSE, message = FALSE)
@@ -56,7 +73,7 @@ set_flextable_defaults(theme_fun = theme_vanilla,
                        padding = 2,
                        line_spacing = 1,
                        big.mark = ",",
-                         font.family = "Times New Roman"
+                         font.family = "Arial"
 
                        )
 
@@ -70,7 +87,8 @@ FitFlextableToPage <- function(ft, pgwidth = 6){
   return(ft_out)
 }
 
-pin_data <- read_csv(paste0(filepath, "Output/Dont_Upload/0_joined_PIN_data_", params$year, ".csv"))
+pin_data <- read_csv(paste0(filepath, "Output/Dont_Upload/0_joined_PIN_data_", params$year, ".csv")) |>
+  mutate(across(where(is.character), fix_muni_names))
 
 
 eq_factor <- read_csv(paste0(filepath, "Necessary_Files/eq_factor.csv")) |>
@@ -117,8 +135,8 @@ cross_county_line <- c(
 library(showtext)
 
 font_add(
-  family = "Times New Roman",
-  regular = "C:/Windows/Fonts/times.ttf"
+  family = "Arial",
+  regular = "C:/Windows/Fonts/arial.ttf"
 )
 
 showtext_auto()
@@ -709,7 +727,7 @@ muni_incentshare_slice |>
 ```
 
 ```{r}
-#| label: fig-FIGURE3-dotplotburdenshift-withouttext
+#| label: fig-dotplotburdenshift-withouttext
 #| fig-cap: "**Figure 3 for manuscript**"
 
 order <- mc_burden |>
@@ -753,43 +771,44 @@ Figure3 <- Figure3_data |>
   geom_hline(yintercept = 10.5, linetype = 2)+
   geom_point(aes(color=type), size=3 )+
 
-  theme_minimal(base_family = "Times New Roman") + 
+  theme_minimal(base_family = "Arial") + 
   theme( 
     plot.title.position = "plot",
  plot.background = element_rect(fill='transparent', color=NA),
    
   plot.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 18,
         face = "plain",
         hjust = 0.5
       ),
       
       plot.subtitle = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 15,
         hjust = 0.5
       ),
       
       
       legend.text = element_text(
-        family = "Times New Roman",
-        size = 18
+        family = "Arial",
+        size = 18,
+  #      lineheight = 0.7
       ),
           legend.title = element_blank(),
 
       axis.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 18
       ),
       
       axis.text = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 18
       ),
       
       plot.caption = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 12,
         hjust = 0
       ),
@@ -803,7 +822,7 @@ Figure3 <- Figure3_data |>
   
   labs(title = "Change in Class 2 Residential Tax Burden", 
        subtitle = "Ordered by Current Tax Burden",
-  x = "Share of Levy (%)", y = "" , 
+  x = "Share of Municipality Levy Paid by Class 2 Owners (%)", y = "" , 
 
 )
 
@@ -824,61 +843,59 @@ Figure3 <- Figure3_data |>
   geom_hline(yintercept = 10.5, linetype = 2)+
   geom_point(aes(color=type), size=3 )+
 
-  theme_minimal(base_family = "Times New Roman") + 
+  theme_minimal(base_family = "Arial") + 
   theme( 
    # legend.position = "bottom" ,
     plot.title.position = "plot",
- plot.background = element_rect(fill='transparent', color=NA),
+ #plot.background = element_rect(fill='transparent', color=NA),
    
-  plot.title = element_text(
-        family = "Times New Roman",
-        size = 18,
-        face = "plain",
-        hjust = 0.5
-      ),
-      
-      plot.subtitle = element_text(
-        family = "Times New Roman",
-        size = 15,
-        hjust = 0.5
-      ),
-      
-      
+ #  plot.title = element_text(
+ #        family = "Arial",
+ #        size = 18,
+ #        face = "plain",
+ #        hjust = 0.5
+ #      ),
+ #      
+ #      plot.subtitle = element_text(
+ #        family = "Arial",
+ #        size = 15,
+ #        hjust = 0.5
+ #      ),
+ #      
+ #      
       legend.text = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 20,
-                lineheight = 0.9,
-
       ),
           legend.title = element_blank(),
 
       axis.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 20
       ),
-      
+   
       axis.text = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 20,
-                lineheight = 0.9
       ),
-      
-      plot.caption = element_text(
-        family = "Times New Roman",
-        size = 12,
-        hjust = 0
-      ),
-      
-      plot.margin = margin(5.5, 5.5, 5.5, 5.5)
-    
-  )+
+ #      
+ #      plot.caption = element_text(
+ #        family = "Arial",
+ #        size = 12,
+ #        hjust = 0
+ #      ),
+ #      
+ #      plot.margin = margin(5.5, 5.5, 5.5, 5.5)
+ #    
+ # 
+ )+
   scale_color_brewer(palette="Paired", labels = c("Burden if No Exemptions", "Current Burden" ), direction = 1) +
   scale_x_continuous(labels = scales::percent) +
 
   
   labs(#title = "Change in Class 2 Residential Tax Burden", 
        #subtitle = "Ordered by Current Tax Burden",
-  x = "Share of Levy (%)", y = "" , 
+  x = "Share of Municipality Levy Paid by Class 2 Owners (%)", y = "" , 
 
 )
 
@@ -930,24 +947,24 @@ figure4 <- figure7alt |>
       
       plot.title = element_text(
         
-        family = "Times New Roman",
+        family = "Arial",
         size = 20,
         face = "plain",
         hjust = 0.5
       ),
       
       legend.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 20
       ),
       
       legend.text = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 20
       ),
       
       axis.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 16
       ),
       
@@ -955,7 +972,7 @@ figure4 <- figure7alt |>
     )+
   scale_fill_manual(
           na.value = "gray50",
-          name = "% Exempt",
+          name = "% of FMV with\nIncentive Classification",
           values = exemption_colors,
           na.translate = FALSE
         ) +
@@ -1022,7 +1039,7 @@ filter(clean_name != "Unincorporated") |>
 figure7B |>
   ggplot(aes(fill = pct_fmv_indust_incent)) +
   geom_sf(aes(geometry = geom), color = "black") +
-  theme_void(base_family = "Times New Roman") + 
+  theme_void(base_family = "Arial") + 
   theme(axis.ticks = element_blank(), axis.text = element_blank())+
   scale_fill_steps2(
     high = "brown", low = "black",
@@ -1113,13 +1130,16 @@ Read in CCAO level of assessment rates for each property class. Read in Summary 
 
 ```{r}
 muni_rate <- read_csv(paste0(filepath, "Output/ptaxsim_muni_level_2006to2023.csv") ) |>
+  mutate(across(where(is.character), fix_muni_names)) |>
+
   filter(year == params$year) |>
   left_join(nicknames) |> 
   select(clean_name, muni_current_rate_avg, muni_pct_eav_taxed) |>
   rename(cur_munilevel_rate = muni_current_rate_avg) |> 
   filter(!clean_name %in% cross_county_line)
 
-muni_ratechange <- read_csv(paste0(filepath, "Output/website_files/muni_ratechange_", params$year, ".csv")) |> 
+muni_ratechange <- read_csv(paste0(filepath, "Output/website_files/muni_ratechange_", params$year, ".csv")) |>
+  mutate(across(where(is.character), fix_muni_names)) |>
   filter(!clean_name %in% cross_county_line)
 ```
 
@@ -1531,12 +1551,12 @@ label_vec <- setNames(figure9_data$dotlabel, figure9_data$clean_name)
 
 figure5 <- figure9_data  |>
   ggplot(aes(x = tax_rate, y= reorder(clean_name, rate_current)))+
-  geom_line(aes(group = clean_name, alpha = dotalpha), show.legend = c(alpha = FALSE)
+  geom_line(aes(group = clean_name), show.legend = FALSE
             )+ 
-  geom_point(aes(fill=dotcolor, alpha = dotalpha ), color = "black", size=3, pch = 21, 
+  geom_point(aes(fill=dotcolor), color = "black", size=3, pch = 21, 
              show.legend = c(fill = TRUE, alpha = FALSE)
              )+
-  theme_minimal() + 
+  theme_minimal(base_family = "Arial") + 
   theme( 
     legend.title = element_blank(),
     #legend.position = "none",
@@ -1544,19 +1564,19 @@ figure5 <- figure9_data  |>
     plot.title.position = "plot",
     plot.background = element_rect(fill='transparent', color=NA), #transparent plot bg
     
-    axis.text.y = element_markdown( family = "Times New Roman",
+    axis.text.y = element_markdown( family = "Arial",
         size = 16), # enable HTML styling in axis labels
-    axis.text.y.left = element_markdown(    family = "Times New Roman",
+    axis.text.y.left = element_markdown(    family = "Arial",
         size = 16),
     # enable HTML styling in axis labels
 
       legend.text = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 16
       ),
       
       axis.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 16
       ),
       
@@ -1611,39 +1631,39 @@ figure1 <- Figure1JD_data |>
   ggplot(aes(x=year, y = value/1000000000, fill = Type)) +
   
   geom_bar( stat = "identity" ) + 
-  theme_minimal(base_family = "Times New Roman")+
+  theme_minimal(base_family = "Arial")+
   
   theme(
     plot.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 18,
         face = "plain",
         hjust = 0.5
       ),
       
       plot.subtitle = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 16,
         hjust = 0.5
       ),
       
       legend.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 16
       ),
       
       legend.text = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 16
       ),
       
       axis.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 16
       ),
       
       axis.text = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 14
       ),
     
@@ -1663,7 +1683,7 @@ ggsave(plot = figure1, filename= "./paper-figures/Figure1.png", dpi = "print")
 ```
 
 ```{r}
-#| label: fig-exemptionsums-ResidentialEAV
+#| label: fig-FIGURE2-exemptionsums-ResidentialEAV
 #| fig-cap: "**FIGURE 2 in Manuscript: Exempt EAV as a Share of Residential Assessed Value by Municipality.** Share of residential EAV that is tax exempt due to homestead exemptions. Denominator is a municipality's residential EAV."
 
 muni_mc_sums <- read_csv(paste0(filepath, "Output/ptaxsim_muni_MC_2006to2023.csv") ) |>
@@ -1714,36 +1734,36 @@ figure2 <- median_exempt |>
         full_join(muni_shp, by = c("agency_name" = "AGENCY_DESC")) |>
         ggplot(aes(fill = exemption_category)) + 
         geom_sf(aes(geometry = geom), color = "black") + 
-        theme_void(base_family = "Times New Roman")+ 
+        theme_void(base_family = "Arial")+ 
         labs(title = "Exempt EAV as a Percent of Residential EAV") +
         theme(axis.ticks = element_blank(), 
               axis.text = element_blank(),
                 
                plot.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 18,
         face = "plain",
         hjust = 0.5
       ),
       
       plot.subtitle = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 15,
         hjust = 0.5
       ),
       
       legend.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 16
       ),
       
       legend.text = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 16
       ),
       
       axis.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 14
       ),
 
@@ -1752,7 +1772,7 @@ figure2 <- median_exempt |>
     ) +
         scale_fill_manual(
           na.value = "gray50",
-          name = "% Exempt",
+          name = "% of EAV Exempt",
           values = exemption_colors,
           na.translate = FALSE
         ) 
@@ -1760,6 +1780,7 @@ figure2 <- median_exempt |>
 
 figure2
 
+# export with titles
 ggsave(plot = figure2, filename= "./paper-figures/Figure2.eps", dpi = "print")
 ggsave(plot = figure2, filename= "./paper-figures/Figure2.png", dpi = "print")
 
@@ -1767,7 +1788,7 @@ ggsave(plot = figure2, filename= "./paper-figures/Figure2.png", dpi = "print")
 ```
 
 ```{r}
-#| label: fig-dotplotburdenshift-withouttext
+#| label: fig-FIGURE3-dotplotburdenshift-withouttext
 #| fig-cap: "**Figure 3 for manuscript**"
 
 order <- mc_burden |>
@@ -1811,36 +1832,36 @@ Figure3 <- Figure3_data |>
   geom_hline(yintercept = 10.5, linetype = 2)+
   geom_point(aes(color=type), size=3 )+
 
-  theme_minimal() + 
+  theme_minimal(base_family = "Arial") + 
   theme( 
     legend.title = element_blank(),
     plot.title.position = "plot",
  plot.background = element_rect(fill='transparent', color=NA) ,
    plot.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 18,
         face = "plain",
         hjust = 0.5
       ),
       
       plot.subtitle = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 15,
         hjust = 0.5
       ),
       
       legend.text = element_text(
-        family = "Times New Roman",
-        size = 16
+        family = "Arial",
+        size = 16, lineheight = .5
       ),
       
       axis.title = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 16
       ),
       
       axis.text = element_text(
-        family = "Times New Roman",
+        family = "Arial",
         size = 16
       ),
       
@@ -1853,10 +1874,16 @@ Figure3 <- Figure3_data |>
   
   labs(title = "Change in Class 2 Residential Tax Burden", 
        subtitle = "Ordered by Current Tax Burden",
-  x = "Share of Levy (%)", y = "" , 
+  x = "Share of Municipality Levy Paid by Class 2 Owners (%)", y = "" , 
 
 )
 Figure3
+```
+
+```{r editor-figure-3-bare}
+#| echo: false
+
+Figure3 <- Figure3 + labs(title = NULL, subtitle = NULL, caption = NULL)
 
 ggsave(plot = Figure3, filename= "./paper-figures/Figure3.eps", dpi = "print")
 ggsave(plot = Figure3, filename= "./paper-figures/Figure3.png", dpi = "print")
@@ -1978,7 +2005,8 @@ Appendix_PinCount_allyears |>
 ## TIF Comparison
 
 ```{r}
-rate_change <- read_csv(paste0("../Merriman RA/ptax/Output/website_files/muni_ratechange_", params$year, ".csv"))
+rate_change <- read_csv(paste0("../Merriman RA/ptax/Output/website_files/muni_ratechange_", params$year, ".csv")) |>
+  mutate(across(where(is.character), fix_muni_names))
 
 
 rate_change  <- rate_change |> 
@@ -2042,12 +2070,12 @@ label_vec <- setNames(comparison_figure_data$dotlabel, comparison_figure_data$cl
 
 comparison_figure <- comparison_figure_data  |>
   ggplot(aes(x = tax_rate, y= reorder(clean_name, rate_current)))+
-  geom_line(aes(group = clean_name, alpha = dotalpha), show.legend = c(alpha = FALSE)
+  geom_line(aes(group = clean_name), show.legend = FALSE
             )+ 
-  geom_point(aes(fill=dotcolor, alpha = dotalpha ), color = "black", size=3, pch = 21, 
+  geom_point(aes(fill=dotcolor), color = "black", size=3, pch = 21, 
              show.legend = c(fill = TRUE, alpha = FALSE)
              )+
-  theme_minimal(base_family = "Times New Roman") + 
+  theme_minimal(base_family = "Arial") + 
   theme( 
     legend.title = element_blank(),
     #legend.position = "none",
@@ -2112,4 +2140,27 @@ file_name = paste0("Manuscript_replication", "_", today_date, ".xlsx")
 
 writexl::write_xlsx(tablelist, file_name)
  
+```
+
+## Bare figures for editorial review
+
+```{r editor-figure-1-bare}
+#| echo: false
+figure1 + labs(title = NULL, subtitle = NULL, caption = NULL)
+```
+
+```{r editor-figure-2-bare}
+#| echo: false
+figure2 + labs(title = NULL, subtitle = NULL, caption = NULL)
+```
+
+
+```{r editor-figure-4-bare}
+#| echo: false
+figure4 + labs(title = NULL, subtitle = NULL, caption = NULL)
+```
+
+```{r editor-figure-5-bare}
+#| echo: false
+figure5 + labs(title = NULL, subtitle = NULL, caption = NULL)
 ```
